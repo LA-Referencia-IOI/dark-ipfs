@@ -78,12 +78,14 @@ make up ENV_FILE=.env.node.developer-storage-1
 There is deliberately no automated volume-reset command. Removing the named
 Kubo or Cluster volumes destroys a node identity and its local copy of content.
 
-Global audits and allocation repair run from `dark-deployer`:
+Global audits, coverage and pin transfer run from `dark-deployer`
+(`./deploy.sh pins inspect|diff|coverage|plan|apply|status|verify` and
+`./deploy.sh cluster rejoin`).
 
-```bash
-python3 install.py storage audit
-python3 install.py storage reconcile
-```
+> The `Makefile` and `scripts/smoke-test.sh` expect a `docker-compose.yml` and an
+> `.env.node` in this directory. They are not part of this repository: the
+> deployer renders the Kubo and Cluster services itself and mounts the
+> entrypoint scripts. See [docs/operations.md](docs/operations.md).
 
 ## Persistent repositories after a peer outage
 
@@ -99,3 +101,11 @@ python3 -m unittest discover -s tests -p 'test_*entrypoint_restart.py'
 ```
 
 These tests exercise persistent startup with unavailable bootstrap APIs, preservation of saved routes, and initial discovery for new seed and non-seed repositories. The Cluster tests mock Linux-only in-place configuration edits on macOS; they verify startup ordering rather than listener configuration. The restart behavior was also exercised with real Kubo and Cluster containers in the isolated AWS backup lab.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): storage pair, entrypoint logic, restart behavior.
+- [Configuration](docs/configuration.md): environment variables and ports.
+- [Operations](docs/operations.md): inspection, Makefile, smoke test, tests, troubleshooting.
+- Platform context: [dARK architecture](https://github.com/LA-Referencia-IOI/dark-deployer/blob/main/docs/architecture.md)
+  in the dark-deployer repository.
