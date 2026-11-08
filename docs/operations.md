@@ -63,7 +63,7 @@ and non-seed repositories (the Cluster tests mock Linux-only commands).
 | Peer restarted on a new address cannot find others | Stored routes are used on restart | Update routes explicitly (`cluster rejoin`) |
 | Several Cluster peers report the same Kubo identity | A repository was cloned | Each pair needs its own volumes/identity |
 | Content catalog present but blocks missing | Catalog ≠ local blocks | `pins coverage` and `pins verify` |
-| Daemon logs too quiet | Production `warning` level | Set `settings.ipfs.logging.level` to `DEBUG` in the inventory and update |
+| Daemon logs too quiet | Production `warning` level | Set `overrides.settings.ipfs.logging.level` to `DEBUG` in the inventory and update |
 
 ## Safety
 

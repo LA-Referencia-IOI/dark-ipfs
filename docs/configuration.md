@@ -18,7 +18,7 @@ Images: `ipfs/kubo` (digest-pinned in the deployer catalog) and
 | `IPFS_ANNOUNCE_MULTIADDRESSES` | *(empty)* | JSON array of announce multiaddrs (LAN and/or VPN) |
 | `IPFS_ANNOUNCE_MULTIADDRESS` | *(empty)* | Legacy single announce address |
 | `CLUSTER_SEED` | `false` | `true` on the first peer: seeds a new swarm if no peer answers |
-| `GOLOG_LOG_LEVEL` | image default | Daemon log level (inventory `settings.ipfs.logging.level`: `DEBUG`→`debug`, `INFO`, `WARNING`→`warn`, `ERROR`, `CRITICAL`→`error`) |
+| `GOLOG_LOG_LEVEL` | image default | Daemon log level (inventory `overrides.settings.ipfs.logging.level`: `DEBUG`→`debug`, `INFO`, `WARNING`→`warn`, `ERROR`, `CRITICAL`→`error`) |
 | `IPFS_TELEMETRY` | `off` | Set by the deployer |
 
 ## IPFS Cluster (`cluster-entrypoint.sh`)
