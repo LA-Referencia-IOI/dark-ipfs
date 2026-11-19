@@ -70,7 +70,7 @@ local content.
 
 Kubo and Cluster entrypoints initialize identities and wait for bootstrap APIs only for a new repository. On restart, an existing repository starts its daemon using stored peer routes and state, even when all configured bootstrap APIs are unavailable. Kubo preserves its existing bootstrap list instead of clearing it on every restart. This lets a surviving node serve recovery data independently.
 
-The bootstrap endpoint environment variables are used for initial discovery; reconcile stored peer routes explicitly when hosts change addresses. API management addresses and advertised P2P addresses may differ. Preserve identities, swarm/Cluster secrets and CRDT state while updating routes. Greenfield seed behavior remains supported.
+Kubo also tries each configured bootstrap endpoint once at restart and adds reachable routes to its saved list. Reconcile obsolete routes explicitly when hosts change addresses. API management addresses and advertised P2P addresses may differ. Preserve identities, swarm/Cluster secrets and CRDT state while updating routes. Greenfield seed behavior remains supported.
 
 
 Run the entrypoint regression tests without Docker or network access:

@@ -45,7 +45,8 @@ if args[:2]==['bootstrap','list']:sys.exit(0)
         self.assertTrue(any(c[:1]==['daemon'] for c in calls))
         self.assertFalse(any(c[:1]==['init'] or c[:2]==['bootstrap','rm'] for c in calls))
         lookups=[c for c in calls if 'id' in c]
-        self.assertEqual(len(lookups),0)
+        self.assertEqual(len(lookups),1)
+        self.assertNotIn(['config','profile','apply','autoconf-off'], calls)
         self.assertIn('stored peer routes',output)
         self.assertIn('persistent private repository',output)
 
@@ -63,7 +64,7 @@ if args[:2]==['bootstrap','list']:sys.exit(0)
         self.assertIn('seeding a new private swarm',output)
         self.assertTrue(any(c[:1]==['daemon'] for c in calls))
 
-    def test_existing_repository_does_not_replace_saved_routes_from_environment(self):
+    def test_existing_repository_adds_reachable_declared_routes_and_preserves_saved_ones(self):
         calls,_=self.run_script(True,failures=0)
         self.assertFalse(any(c[:2]==['bootstrap','rm'] for c in calls))
-        self.assertFalse(any(c[:2]==['bootstrap','add'] or 'id' in c for c in calls))
+        self.assertIn(['bootstrap','add','/ip4/100.64.1.19/tcp/4001/p2p/12D3KooWKnownPeer'], calls)

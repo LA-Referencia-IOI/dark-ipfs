@@ -53,8 +53,7 @@ losing a volume destroys a peer identity and its local content.
 2. If `IPFS_SWARM_KEY_FILE` is set it must be readable; it is copied to
    `$IPFS_PATH/swarm.key` (mode 600).
 3. No `config` → `ipfs init --profile=server`, `NEW_REPOSITORY=1`.
-4. On **every** start: apply the `autoconf-off` profile (falling back to explicit
-   settings) and set `AutoConf.Enabled=false`, no delegated routers/publishers/DNS
+4. On **every** start, configure the private swarm explicitly. Set `AutoConf.Enabled=false`, no delegated routers/publishers/DNS
    resolvers, `Routing.Type=dht`, `AutoTLS` off, websocket transport off, API on
    `0.0.0.0:5001`, gateway on `127.0.0.1:8080`, announce addresses from
    `IPFS_ANNOUNCE_MULTIADDRESSES` (JSON array; legacy single
@@ -64,8 +63,9 @@ losing a volume destroys a peer identity and its local content.
    `addr@p2p-port`): resolve each peer ID through its API and add
    `/ip4/<host>/tcp/<port>/p2p/<id>` as bootstrap. The seed retries 5 times (2 s)
    and otherwise starts a new swarm; non-seeds retry until a peer answers.
-7. Existing repository: start with its **stored peer routes**, even when every
-   bootstrap peer is down.
+7. Existing repository: try each configured Kubo API once with a three-second
+   timeout per endpoint. Add resolved bootstrap routes and keep stored routes.
+   Start the daemon even when every bootstrap peer is down.
 8. `exec ipfs daemon --migrate=true --agent-version-suffix=dark-ipfs`.
 
 ## `cluster-entrypoint.sh` (IPFS Cluster)

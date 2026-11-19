@@ -29,13 +29,8 @@ fi
 
 # Private swarms must not inherit public-mainnet discovery endpoints. Kubo
 # v0.41+ refuses to start with its default AutoConf URL when swarm.key is
-# present. The official profile also clears delegated public routers,
-# publishers and DNS resolvers, and disables AutoTLS for the private network.
-# Keep the profile as a convenience on releases that provide it, but declare
-# every relevant field below: development builds carrying the Bitswap startup
-# fix may not include the profile.
-ipfs config profile apply autoconf-off >/dev/null 2>&1 || \
-  log "autoconf-off profile unavailable; applying explicit private-swarm settings"
+# present. Configure those settings explicitly because the autoconf-off
+# profile also clears the repository's saved bootstrap peers.
 ipfs config --json AutoConf.Enabled false
 ipfs config --json DNS.Resolvers null
 ipfs config --json Routing.DelegatedRouters null
@@ -76,17 +71,19 @@ resolve_bootstraps() {
         peer_id="$(ipfs --timeout=3s --api "${api_address}" id -f='<id>' 2>/dev/null || true)"
         if [ -n "${host_address}" ] && [ -n "${peer_id}" ]; then
           address="/ip4/${host_address}/tcp/${endpoint_port}/p2p/${peer_id}"
-          ipfs bootstrap add "${address}" >/dev/null || true
-          log "configured bootstrap ${address}"
-          found=1
+          if ipfs bootstrap add "${address}" >/dev/null; then
+            log "configured bootstrap ${address}"
+            found=1
+          fi
         fi
         ;;
       *)
         addresses="$(ipfs --timeout=3s --api "${api_address}" id -f='<addrs>' 2>/dev/null || true)"
         for address in ${addresses}; do
-          ipfs bootstrap add "${address}" >/dev/null || true
-          log "configured bootstrap ${address}"
-          found=1
+          if ipfs bootstrap add "${address}" >/dev/null; then
+            log "configured bootstrap ${address}"
+            found=1
+          fi
         done
         ;;
     esac
@@ -111,9 +108,12 @@ if [ "${NEW_REPOSITORY}" -eq 1 ] && [ -n "${BOOTSTRAP_ENDPOINTS}" ]; then
     done
   fi
 elif [ "${NEW_REPOSITORY}" -eq 0 ]; then
-  # A surviving repository must be able to serve its blocks even when every
-  # configured peer is unavailable. Its stored bootstrap routes remain intact;
-  # route reconciliation is an explicit operation when the topology changes.
+  # An initialized or restored repository may lack the bootstrap routes
+  # declared in its current deployment. Add reachable routes without clearing
+  # saved ones or waiting for unavailable peers.
+  if [ -n "${BOOTSTRAP_ENDPOINTS}" ]; then
+    resolve_bootstraps || log "configured peers unavailable; keeping stored peer routes"
+  fi
   log "starting the persistent private repository with its stored peer routes"
 fi
 
