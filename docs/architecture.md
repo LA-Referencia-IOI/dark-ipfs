@@ -48,11 +48,16 @@ losing a volume destroys a peer identity and its local content.
 
 ## `ipfs-entrypoint.sh` (Kubo)
 
-1. `IPFS_PATH` defaults to `/data/ipfs`; `LIBP2P_FORCE_PNET=1` forces the private
-   network.
-2. If `IPFS_SWARM_KEY_FILE` is set it must be readable; it is copied to
-   `$IPFS_PATH/swarm.key` (mode 600).
-3. No `config` → `ipfs init --profile=server`, `NEW_REPOSITORY=1`.
+1. `IPFS_PATH` defaults to `/data/ipfs`. `LIBP2P_FORCE_PNET=1` forces the
+   private network. Check that the supplied swarm key can be read.
+2. Initialize only an empty directory without a config. The default runs
+   `ipfs init --profile=server` (FlatFS and LevelDB). With
+   `--datastore=pebbleds`, run `ipfs init --empty-repo --profile=pebbleds,server`.
+   Both paths set `NEW_REPOSITORY=1` so a new non-seed waits for a peer.
+   An existing config always skips initialization.
+3. For an explicit selector, check the top-level datastore type before
+   copying the swarm key (mode 600). Without a selector, preserve the
+   existing layout, including Pebble initialized by an older deployer.
 4. On **every** start, configure the private swarm explicitly. Set `AutoConf.Enabled=false`, no delegated routers/publishers/DNS
    resolvers, `Routing.Type=dht`, `AutoTLS` off, websocket transport off, API on
    `0.0.0.0:5001`, gateway on `127.0.0.1:8080`, announce addresses from

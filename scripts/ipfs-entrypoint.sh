@@ -12,19 +12,50 @@ log() {
   printf '[%s] %s\n' "${NODE_NAME}" "$1"
 }
 
-if [ -n "${IPFS_SWARM_KEY_FILE:-}" ]; then
-  test -r "${IPFS_SWARM_KEY_FILE}" || {
-    log "swarm key is not readable: ${IPFS_SWARM_KEY_FILE}"
-    exit 1
-  }
-  cp "${IPFS_SWARM_KEY_FILE}" "${IPFS_PATH}/swarm.key"
-  chmod 600 "${IPFS_PATH}/swarm.key"
+# dark-ipfs: datastore-selector-v1
+# The deployer selects a profile only for a new repository. Older bundles
+# may already have initialized Pebble before calling us without arguments.
+case "${1:-}" in
+  ""|--datastore=flatfs) datastore=flatfs ;;
+  --datastore=pebbleds) datastore=pebbleds ;;
+  *) log "unsupported Kubo datastore argument"; exit 1 ;;
+esac
+
+if [ -n "${IPFS_SWARM_KEY_FILE:-}" ] && [ ! -r "${IPFS_SWARM_KEY_FILE}" ]; then
+  log "swarm key is not readable: ${IPFS_SWARM_KEY_FILE}"
+  exit 1
 fi
 
 if [ ! -f "${IPFS_PATH}/config" ]; then
-  log "initializing persistent Kubo identity"
-  ipfs init --profile=server >/dev/null
+  # A missing config in a nonempty directory may indicate a damaged identity.
+  # Check before copying the swarm key, which would itself populate the repo.
+  contents="$(ls -A "${IPFS_PATH}")"
+  if [ -n "${contents}" ]; then
+    log "refusing to initialize a nonempty Kubo repository without config"
+    exit 1
+  fi
+  log "initializing persistent Kubo identity (${datastore})"
+  if [ "${datastore}" = pebbleds ]; then
+    ipfs init --empty-repo --profile=pebbleds,server >/dev/null
+  else
+    ipfs init --profile=server >/dev/null
+  fi
   NEW_REPOSITORY=1
+fi
+
+# Never change a repository's backend on restart. The deployer also checks
+# the complete mount layout during admission.
+if [ -n "${1:-}" ]; then
+  actual="$(ipfs config Datastore.Spec.type)"
+  case "${datastore}:${actual}" in
+    flatfs:mount|pebbleds:pebbleds) ;;
+    *) log "Kubo datastore does not match the requested backend"; exit 1 ;;
+  esac
+fi
+
+if [ -n "${IPFS_SWARM_KEY_FILE:-}" ]; then
+  cp "${IPFS_SWARM_KEY_FILE}" "${IPFS_PATH}/swarm.key"
+  chmod 600 "${IPFS_PATH}/swarm.key"
 fi
 
 # Private swarms must not inherit public-mainnet discovery endpoints. Kubo

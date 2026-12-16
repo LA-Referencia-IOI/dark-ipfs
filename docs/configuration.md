@@ -8,6 +8,17 @@ Images: `ipfs/kubo` (digest-pinned in the deployer catalog) and
 
 ## Kubo (`ipfs-entrypoint.sh`)
 
+The deployer maps `storage.peers.<peer>.datastore` to an entrypoint argument.
+An omitted value or `flatfs` keeps the original invocation without arguments.
+`pebbleds` passes `--datastore=pebbleds` for full Pebble. The script also
+accepts explicit `--datastore=flatfs`. The `# dark-ipfs: datastore-selector-v1`
+line declares support to the deployer during source preparation.
+
+A nonempty directory without a config, an unsupported selector or a conflicting
+explicit profile stops startup. Inspect the repository and inventory before
+continuing. Changing the selector cannot migrate a repository. Use a reviewed
+deployer replacement for a new identity on an empty destination.
+
 | Variable | Default | Meaning |
 |---|---|---|
 | `NODE_NAME` | `storage-node` | Log prefix / logical peer name |
